@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>컬러 퀘스트 · 색채 단원 정리 퀴즈</title>
+  <meta name="claude:search" content="중학교 미술 색채 단원을 복습하는 퀴즈 게임입니다. 단원별 스테이지나 전체 도전을 골라 객관식, OX, 색칩 문제를 풀고 점수와 콤보를 모읍니다. 개념 노트, 잔상 체험, 명예의 전당이 있는 밝은 색상환 테마의 교육용 게임입니다." />
+  <meta name="description" content="미술 색채 단원 정리 퀴즈 게임" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="callout" id="callout"></div>
+  <div class="bg" aria-hidden="true"><div class="bg-grad"></div></div>
+
+  <!-- ===== 홈 ===== -->
+  <div class="corner">
+      <label class="sw-tg" title="문제마다 30초 제한 시간"><input type="checkbox" id="timerToggle" checked /><span class="sw"></span><span>⏱️ 제한 시간 30초</span></label>
+      <label class="sw-tg" title="효과음 켜기·끄기"><input type="checkbox" id="soundToggle" checked /><span class="sw"></span><span>🔊 효과음</span></label>
+  </div>
+
+  <section id="home" class="screen active">
+    <header class="hero">
+      <div class="hero-art" id="heroMascot" title="방울이를 눌러 보세요!"><div class="wheel" aria-hidden="true"></div><svg class="mascot" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="body" d="M50 6C50 6 18 44 18 66a32 32 0 0 0 64 0C82 44 50 6 50 6Z"/>
+          <ellipse cx="47" cy="21" rx="20" ry="7.5" fill="#7b61ff" transform="rotate(-14 47 21)"/><ellipse cx="42" cy="19" rx="8" ry="2.4" fill="#fff" opacity=".35" transform="rotate(-14 42 19)"/><circle cx="53" cy="11.5" r="3.2" fill="#7b61ff"/>
+          <ellipse cx="35" cy="47" rx="5" ry="9" fill="#fff" opacity=".55" transform="rotate(25 35 47)"/>
+          <circle cx="39" cy="64" r="4.6" fill="#2d2a4a"/><circle cx="61" cy="64" r="4.6" fill="#2d2a4a"/>
+          <circle cx="40.6" cy="62.4" r="1.5" fill="#fff"/><circle cx="62.6" cy="62.4" r="1.5" fill="#fff"/>
+          <ellipse cx="30" cy="73" rx="5" ry="3" fill="#ff8fa8" opacity=".75"/><ellipse cx="70" cy="73" rx="5" ry="3" fill="#ff8fa8" opacity=".75"/>
+          <path class="smile" d="M43 73q7 8 14 0" stroke="#2d2a4a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path class="sad" d="M43 78q7 -6 14 0" stroke="#2d2a4a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        </svg></div>
+      <div>
+        <p class="eyebrow">미술 · 색채 단원 정리</p>
+        <h1 class="bouncy" aria-label="컬러 퀘스트"><span style="--i:0;color:#ff6f91">컬</span><span style="--i:1;color:#ff9f5a">러</span><span>&nbsp;</span><span style="--i:3;color:#f2b200">퀘</span><span style="--i:4;color:#33c7a2">스</span><span style="--i:5;color:#5ab4ff">트</span></h1>
+        <p class="lead">물감방울 <b>방울이</b>와 함께 색의 비밀을 모아 보세요!</p>
+        <div class="bubble" id="bubble">안녕! 나는 화가 방울이야 🎨</div>
+      </div>
+    </header>
+
+    <div class="card setup">
+      <div class="field">
+        <span>입장하기 ✏️</span>
+        <div class="who">
+          <label><select id="gradeSel"></select><em>학년</em></label>
+          <label><select id="classSel"></select><em>반</em></label>
+          <label><select id="numSel"></select><em>번</em></label>
+          <label class="nm-in"><input id="nameInput" maxlength="10" placeholder="이름" autocomplete="off" /></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card resume hidden" id="resumeBox">
+      <div class="resume-top">
+        <div class="resume-ic">🔖</div>
+        <p id="resumeText"></p>
+      </div>
+      <div class="resume-prog"><div id="resumeBar"></div></div>
+      <div class="row">
+        <button class="btn primary" id="resumeBtn">▶ 이어서 도전하기</button>
+        <button class="btn ghost small" id="resumeNew">처음부터 새로</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">🍭 컬러 캔디 로드 <small>별 3개를 모아야 다음 스테이지가 열려요!</small></h2>
+    <div class="map" id="map"></div>
+
+    <div class="row">
+      <button class="btn ghost" id="notesBtn">📒 개념 노트</button>
+      <button class="btn ghost" id="rankBtn">🏆 명예의 전당</button>
+    </div>
+    <p class="foot">오늘 다 못 풀었으면 같은 학년·반·번호·이름으로 들어와서 이어서 풀 수 있어요.<br>문제를 풀 때 키보드 1~4 (OX는 O·X) 키로도 답할 수 있어요.</p>
+  </section>
+
+  <!-- ===== 퀴즈 ===== -->
+  <section id="quiz" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" id="quitBtn" title="나가기 (다음에 이어서 풀 수 있어요)">✕</button>
+      <div class="progress"><div id="progressBar"></div><div class="runner" id="runner"><svg viewBox="0 0 100 100"><path d="M50 6C50 6 18 44 18 66a32 32 0 0 0 64 0C82 44 50 6 50 6Z" fill="#ff6f91" stroke="#fff" stroke-width="6"/><circle cx="40" cy="64" r="5" fill="#2d2a4a"/><circle cx="60" cy="64" r="5" fill="#2d2a4a"/><path d="M43 74q7 7 14 0" stroke="#2d2a4a" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div></div>
+      <div class="count" id="countLabel">1/10</div>
+    </div>
+    <div class="hud">
+      <div class="pill" id="stageLabel">색의 기초</div>
+      <div class="pill score">⭐ <b id="scoreLabel">0</b></div>
+      <div class="pill clock" title="문제를 보고 답을 고르기까지 걸린 시간 (해설 읽는 시간은 빼요)">⏱ <b id="clockLabel">0:00.0</b></div>
+      <div class="pill combo" id="comboLabel"></div>
+    </div>
+
+    <div class="card qcard" id="qcard">
+      <div class="timer" id="timerWrap"><div id="timerBar"></div><span id="timerNum">20</span></div>
+      <div id="visual"></div>
+      <div class="qnum" id="qnum">Q1</div>
+      <h2 class="question" id="questionText"></h2>
+      <div class="options" id="options"></div>
+      <div class="feedback hidden" id="feedback">
+        <div class="fb-top"><div class="buddy" id="fbBuddy"></div><div class="fb-col"><div class="say" id="fbSay"></div><div class="fb-head" id="fbHead"></div></div></div>
+        <p id="fbText"></p>
+        <button class="btn primary" id="nextBtn">다음 문제 →</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="btn small ghost" id="hintBtn">💡 힌트 (보기 2개 지우기) <b id="hintCount"></b></button>
+    </div>
+  </section>
+
+  <!-- ===== 결과 ===== -->
+  <section id="result" class="screen">
+    <div class="card result-card">
+      <div class="result-art"><div class="say" id="rSay"></div><div class="buddy big" id="rBuddy"></div><div class="badge" id="badge">🏆</div></div>
+      <div class="ribbon" id="ribbon">스테이지 클리어!</div>
+      <div class="stars3" id="stars3"><i>★</i><i>★</i><i>★</i></div>
+      <h2 id="rankTitle">색채 마스터</h2>
+      <p class="muted" id="rankMsg"></p>
+      <div class="stats">
+        <div><b id="rScore">0</b><span>점수</span></div>
+        <div><b id="rAcc">0%</b><span>정답률</span></div>
+        <div><b id="rCombo">0</b><span>최대 콤보</span></div>
+      </div>
+      <div class="rtime">⏱ 풀이 시간 <b id="rTime">0초</b></div>
+      <div class="gate" id="gateMsg"></div>
+      <div class="row">
+        <button class="btn primary" id="retryBtn">🔁 다시 도전</button>
+        <button class="btn ghost" id="homeBtn">🏠 처음으로</button>
+      </div>
+    </div>
+    <div class="card" id="reviewCard">
+      <h3>📝 틀린 문제 다시 보기</h3>
+      <div id="reviewList"></div>
+    </div>
+  </section>
+
+  <!-- ===== 개념 노트 ===== -->
+  <section id="notes" class="screen">
+    <div class="topbar plain">
+      <button class="icon-btn back" data-go="home">←</button>
+      <h2>📒 개념 노트</h2>
+    </div>
+    <div class="tabs" id="noteTabs"></div>
+    <div class="card note-body" id="noteBody"></div>
+    <div class="card lab">
+      <h3>🧪 잔상 체험실</h3>
+      <p>빨간 원 가운데 점을 15초 동안 바라본 뒤, 흰 화면에서 무엇이 보이는지 확인해 보세요. 수술복이 왜 청록색인지 알 수 있어요!</p>
+      <button class="btn primary" id="labBtn">체험 시작</button>
+    </div>
+  </section>
+
+  <!-- ===== 명예의 전당 ===== -->
+  <section id="rank" class="screen">
+    <div class="topbar plain">
+      <button class="icon-btn back" data-go="home">←</button>
+      <h2>🏆 명예의 전당</h2>
+    </div>
+    <div class="card">
+      <div class="tabs" id="rankTabs"></div>
+      <ol class="ranklist" id="rankList"></ol>
+      <p class="muted small"><span id="rankNote"></span> 이 기기(브라우저)에 저장된 기록이에요.</p>
+      <button class="btn small ghost" id="clearRank">기록 지우기</button>
+    </div>
+  </section>
+
+  <!-- ===== 잔상 체험 오버레이 ===== -->
+  <div id="crownFx" class="crownfx hidden" role="dialog" aria-label="퀘스트 달성">
+    <div class="rays"></div>
+    <div class="cf-inner">
+      <div class="cf-crown"><svg class="crown-svg" viewBox="0 0 200 150" aria-hidden="true">
+          <defs>
+            <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#f0a500"/></linearGradient>
+          </defs>
+          <path d="M22 118 L10 42 L56 80 L100 18 L144 80 L190 42 L178 118 Z" fill="url(#gold)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="18" y="108" width="164" height="30" rx="12" fill="url(#gold)" stroke="#fff" stroke-width="6"/>
+          <circle cx="10" cy="40" r="10" fill="#ff8fb1" stroke="#fff" stroke-width="4"/>
+          <circle cx="100" cy="16" r="12" fill="#a98bff" stroke="#fff" stroke-width="4"/>
+          <circle cx="190" cy="40" r="10" fill="#8cc8ff" stroke="#fff" stroke-width="4"/>
+          <g class="gems">
+            <circle cx="42" cy="123" r="8" fill="#ff6f91" stroke="#fff" stroke-width="3"/>
+            <circle cx="71" cy="123" r="8" fill="#ff9f5a" stroke="#fff" stroke-width="3"/>
+            <circle cx="100" cy="123" r="8" fill="#ffc93c" stroke="#fff" stroke-width="3"/>
+            <circle cx="129" cy="123" r="8" fill="#33c7a2" stroke="#fff" stroke-width="3"/>
+            <circle cx="158" cy="123" r="8" fill="#5ab4ff" stroke="#fff" stroke-width="3"/>
+          </g>
+          <path d="M60 60 L70 52" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        </svg></div>
+      <div class="cf-title"><span>퀘</span><span>스</span><span>트</span>&nbsp;<span>달</span><span>성</span><span>!</span></div>
+      <div class="cf-name" id="cfName"></div>
+      <div class="cf-stats" id="cfStats"></div>
+      <button class="btn primary cf-go" id="cfGo">🏆 명예의 전당에 이름 올리기</button>
+      <button class="cf-later" id="cfLater">나중에 할게요</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <div id="lab" class="overlay hidden">
+    <div class="lab-stage" id="labStage">
+      <div class="lab-circle"><i></i></div>
+      <p id="labMsg">가운데 점을 계속 바라보세요… <b id="labSec">15</b></p>
+    </div>
+    <button class="btn ghost lab-close" id="labClose">닫기</button>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
